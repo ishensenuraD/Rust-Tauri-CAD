@@ -1,0 +1,416 @@
+@import "tailwindcss";
+
+/* CAD-specific colors */
+:root {
+  --cad-blue-50: #eff6ff;
+  --cad-blue-100: #dbeafe;
+  --cad-blue-200: #bfdbfe;
+  --cad-blue-300: #93c5fd;
+  --cad-blue-400: #60a5fa;
+  --cad-blue-500: #3b82f6;
+  --cad-blue-600: #2563eb;
+  --cad-blue-700: #1d4ed8;
+  --cad-blue-800: #1e40af;
+  --cad-blue-900: #1e3a8a;
+  --cad-blue-950: #172554;
+  --cad-blue-dark: #1e40af;
+  --cad-blue-light: #3b82f6;
+  --cad-gray: #6b7280;
+  --cad-dark: #1f2937;
+  --cad-white: #ffffff;
+  --cad-surface: #f8fafc;
+  --cad-border: #e2e8f0;
+}
+
+/* Canvas SVG styles */
+.svg-canvas {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.svg-canvas svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+
+/* Ensure shapes are always visible */
+.shape-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.shape-container svg {
+  overflow: visible !important;
+}
+
+/* Dimension styles */
+.dimension-line {
+  stroke: var(--cad-blue-700);
+  stroke-width: 2;
+  fill: none;
+}
+
+.extension-line {
+  stroke: var(--cad-blue-300);
+  stroke-width: 1;
+  fill: none;
+}
+
+.dimension-arrow {
+  fill: var(--cad-blue-700);
+}
+
+.dimension-text {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  fill: var(--cad-blue-800);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-weight: 500;
+}
+
+/* Grid styles */
+.grid-line {
+  stroke: #dbeafe;
+  stroke-width: 1;
+  fill: none;
+}
+
+.grid-line-major {
+  stroke: #93c5fd;
+  stroke-width: 1;
+  fill: none;
+}
+
+.centerline {
+  stroke: var(--cad-blue-400);
+  stroke-width: 1;
+  stroke-dasharray: 5, 5;
+  fill: none;
+  opacity: 0.6;
+}
+
+/* Shape styles */
+.shape-path {
+  fill: none;
+  stroke: var(--cad-blue-800);
+  stroke-width: 2;
+}
+
+.shape-fill {
+  fill: var(--cad-blue-50);
+  stroke: var(--cad-blue-800);
+  stroke-width: 2;
+}
+
+.shape-path:hover {
+  stroke: var(--cad-blue-600);
+  stroke-width: 2.5;
+  cursor: pointer;
+}
+
+/* Control button styles */
+.control-button {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease-in-out;
+  border: 1px solid transparent;
+}
+
+.control-button.active {
+  background-color: var(--cad-blue-600);
+  color: white;
+  border-color: var(--cad-blue-700);
+  box-shadow: 0 1px 2px 0 rgba(37, 99, 235, 0.1);
+}
+
+.control-button.inactive {
+  background-color: var(--cad-surface);
+  color: var(--cad-dark);
+  border-color: var(--cad-border);
+}
+
+.control-button.inactive:hover {
+  background-color: var(--cad-blue-50);
+  border-color: var(--cad-blue-200);
+  color: var(--cad-blue-700);
+}
+
+/* Zoom controls */
+.zoom-control {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  background-color: var(--cad-surface);
+  border: 1px solid var(--cad-border);
+  transition: all 0.2s ease-in-out;
+  color: var(--cad-dark);
+}
+
+.zoom-control:hover {
+  background-color: var(--cad-blue-50);
+  border-color: var(--cad-blue-300);
+  color: var(--cad-blue-700);
+}
+
+.zoom-control:active {
+  transform: scale(0.95);
+}
+
+/* Status indicators */
+.status-indicator {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  margin-right: 0.5rem;
+}
+
+.status-indicator.active {
+  background-color: var(--cad-blue-500);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.status-indicator.inactive {
+  background-color: var(--cad-gray);
+}
+
+/* Coordinate display */
+.coordinate-display {
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  color: #4b5563;
+}
+
+/* Modern glassmorphism effects */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 232, 240, 0.5);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+}
+
+.glass-button {
+  background: rgba(248, 250, 252, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 232, 240, 0.5);
+  transition: all 0.3s ease;
+}
+
+.glass-button:hover {
+  background: rgba(219, 234, 254, 0.8);
+  border-color: rgba(147, 197, 253, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(59, 130, 246, 0.15);
+}
+
+/* Enhanced gradient backgrounds */
+.gradient-bg {
+  background: linear-gradient(135deg, 
+    var(--cad-white) 0%, 
+    rgba(219, 234, 254, 0.3) 50%, 
+    var(--cad-white) 100%
+  );
+}
+
+/* Modern button enhancements */
+.btn-modern {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-modern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-modern:hover::before {
+  left: 100%;
+}
+
+/* Floating animation for key elements */
+.floating {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Enhanced status indicators */
+.status-modern {
+  position: relative;
+  overflow: hidden;
+}
+
+.status-modern::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Modern input styling */
+.input-modern {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(226, 232, 240, 0.5);
+  transition: all 0.3s ease;
+}
+
+.input-modern:focus {
+  border-color: var(--cad-blue-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Enhanced canvas styling */
+.canvas-modern {
+  background: linear-gradient(135deg, 
+    var(--cad-white) 0%, 
+    rgba(219, 234, 254, 0.1) 25%, 
+    rgba(219, 234, 254, 0.05) 75%, 
+    var(--cad-white) 100%
+  );
+  border: 2px solid rgba(226, 232, 240, 0.5);
+  box-shadow: 
+    0 4px 6px rgba(59, 130, 246, 0.05),
+    0 1px 3px rgba(59, 130, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.canvas-modern:hover {
+  border-color: rgba(147, 197, 253, 0.5);
+  box-shadow: 
+    0 8px 25px rgba(59, 130, 246, 0.1),
+    0 4px 10px rgba(59, 130, 246, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.canvas-modern.panning {
+  border-color: var(--cad-blue-400);
+  box-shadow: 
+    0 0 0 4px rgba(59, 130, 246, 0.1),
+    0 8px 25px rgba(59, 130, 246, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.canvas-container {
+  background: linear-gradient(135deg, var(--cad-white) 0%, var(--cad-blue-50) 100%);
+  border: 2px solid var(--cad-border);
+  transition: all 0.3s ease;
+}
+
+.canvas-container:hover {
+  border-color: var(--cad-blue-300);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.canvas-container.panning {
+  border-color: var(--cad-blue-500);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Enhanced button styles */
+.btn-primary {
+  background: linear-gradient(135deg, var(--cad-blue-500) 0%, var(--cad-blue-600) 100%);
+  color: white;
+  border: 1px solid var(--cad-blue-700);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--cad-blue-600) 0%, var(--cad-blue-700) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.btn-secondary {
+  background: var(--cad-surface);
+  color: var(--cad-dark);
+  border: 1px solid var(--cad-border);
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--cad-blue-50);
+  border-color: var(--cad-blue-300);
+  color: var(--cad-blue-700);
+  transform: translateY(-1px);
+}
+
+/* Loading spinner */
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid var(--cad-blue-500);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pulse animation for live indicator */
+.live-indicator {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Responsive canvas */
+@media (max-width: 768px) {
+  .svg-canvas {
+    font-size: 12px;
+  }
+  
+  .dimension-text {
+    font-size: 12px;
+  }
+  
+  .control-button {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+    font-size: 0.75rem;
+  }
+}
