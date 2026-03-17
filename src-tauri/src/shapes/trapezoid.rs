@@ -9,15 +9,19 @@ impl Shape for Trapezoid {
         let bottom_width = parameters["bottomWidth"].as_f64().unwrap_or(120.0);
         let height = parameters["height"].as_f64().unwrap_or(60.0);
 
-        // Calculate horizontal offset for top width
+        // Center the trapezoid by offsetting from (0, 0)
+        let half_height = height / 2.0;
+        let half_bottom_width = bottom_width / 2.0;
+
+        // Calculate horizontal offset for top width (centered)
         let offset = (bottom_width - top_width) / 2.0;
 
-        // Trapezoid vertices (clockwise from bottom-left)
+        // Trapezoid vertices (clockwise from bottom-left) centered at origin
         vec![
-            Point { x: 0.0, y: 0.0 },                           // Bottom-left
-            Point { x: bottom_width, y: 0.0 },                    // Bottom-right
-            Point { x: offset + top_width, y: height },            // Top-right
-            Point { x: offset, y: height },                        // Top-left
+            Point { x: -half_bottom_width, y: -half_height },                           // Bottom-left
+            Point { x: half_bottom_width, y: -half_height },                           // Bottom-right
+            Point { x: -half_bottom_width + offset + top_width, y: half_height },        // Top-right
+            Point { x: -half_bottom_width + offset, y: half_height },                   // Top-left
         ]
     }
 

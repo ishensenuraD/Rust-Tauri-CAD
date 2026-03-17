@@ -95,7 +95,38 @@ export const canvasUtils = {
   },
   
   // Get mouse position relative to SVG
-  getRelativeMousePosition: (event, svgElement) => {
+  getRelativeMousePosition: (event, svgContainer) => {
+    // Get actual SVG element from container
+    const svgElement = svgContainer.querySelector('svg');
+    if (!svgElement) {
+      return { x: 0, y: 0 };
+    }
+    
+    // Check if the SVG element has the createSVGPoint method
+    if (!svgElement.createSVGPoint) {
+      // Fallback to manual calculation using getBoundingClientRect
+      const rect = svgElement.getBoundingClientRect();
+      const viewBox = svgElement.getAttribute('viewBox').split(' ').map(Number);
+      
+      if (viewBox.length === 4) {
+        // Calculate scale factors from viewBox to actual size
+        const scaleX = viewBox[2] / rect.width;
+        const scaleY = viewBox[3] / rect.height;
+        
+        // Calculate mouse position relative to viewBox
+        const relativeX = (event.clientX - rect.left) * scaleX + viewBox[0];
+        const relativeY = (event.clientY - rect.top) * scaleY + viewBox[1];
+        
+        return { x: relativeX, y: relativeY };
+      }
+      
+      // Final fallback - simple relative position
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+    
     const pt = svgElement.createSVGPoint();
     pt.x = event.clientX;
     pt.y = event.clientY;

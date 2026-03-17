@@ -9,20 +9,23 @@ impl Shape for Triangle {
         let height = parameters["height"].as_f64().unwrap_or(80.0);
         let angle = parameters["angle"].as_f64().unwrap_or(60.0);
 
-        // Calculate triangle vertices
-        let p1 = Point { x: 0.0, y: 0.0 };
-        let p2 = Point { x: base, y: 0.0 };
+        // Center the triangle by offsetting from (0, 0)
+        let half_base = base / 2.0;
+        let half_height = height / 2.0;
+
+        // Calculate triangle vertices centered at origin
+        let p1 = Point { x: -half_base, y: half_height }; // Top-left
+        let p2 = Point { x: half_base, y: half_height };  // Top-right
         
-        // Calculate third vertex based on angle
+        // Calculate third vertex based on angle (bottom point)
         let angle_rad = angle.to_radians();
-        let p3_x = base / 2.0;
-        let p3_y = height;
+        let p3_y = -half_height;
         
         // Adjust third vertex based on angle
         let angle_offset = (base / 2.0) * angle_rad.tan();
         let p3 = Point { 
-            x: p3_x, 
-            y: if angle < 90.0 { p3_y } else { p3_y - angle_offset }
+            x: 0.0, 
+            y: if angle < 90.0 { p3_y } else { p3_y + angle_offset }
         };
 
         vec![p1, p2, p3]

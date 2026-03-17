@@ -8,11 +8,15 @@ impl Shape for Rectangle {
         let width = parameters["width"].as_f64().unwrap_or(100.0);
         let height = parameters["height"].as_f64().unwrap_or(80.0);
 
+        // Center the rectangle by offsetting from (0, 0)
+        let half_width = width / 2.0;
+        let half_height = height / 2.0;
+
         vec![
-            Point { x: 0.0, y: 0.0 },
-            Point { x: width, y: 0.0 },
-            Point { x: width, y: height },
-            Point { x: 0.0, y: height },
+            Point { x: -half_width, y: -half_height },
+            Point { x: half_width, y: -half_height },
+            Point { x: half_width, y: half_height },
+            Point { x: -half_width, y: half_height },
         ]
     }
 

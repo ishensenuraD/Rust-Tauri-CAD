@@ -10,14 +10,18 @@ impl Shape for LShape {
         let inner_width = parameters["innerWidth"].as_f64().unwrap_or(40.0);
         let inner_height = parameters["innerHeight"].as_f64().unwrap_or(40.0);
 
-        // L-shape vertices (clockwise from bottom-left)
+        // Center the L-shape by offsetting from (0, 0)
+        let half_outer_width = outer_width / 2.0;
+        let half_outer_height = outer_height / 2.0;
+
+        // L-shape vertices (clockwise from bottom-left) centered at origin
         vec![
-            Point { x: 0.0, y: 0.0 },                    // Bottom-left
-            Point { x: outer_width, y: 0.0 },             // Bottom-right
-            Point { x: outer_width, y: inner_height },     // Inner corner bottom
-            Point { x: inner_width, y: inner_height },    // Inner corner top
-            Point { x: inner_width, y: outer_height },     // Inner corner left
-            Point { x: 0.0, y: outer_height },            // Top-left
+            Point { x: -half_outer_width, y: -half_outer_height },                    // Bottom-left
+            Point { x: half_outer_width, y: -half_outer_height },                     // Bottom-right
+            Point { x: half_outer_width, y: -half_outer_height + inner_height },       // Inner corner bottom
+            Point { x: -half_outer_width + inner_width, y: -half_outer_height + inner_height }, // Inner corner top
+            Point { x: -half_outer_width + inner_width, y: half_outer_height },        // Inner corner left
+            Point { x: -half_outer_width, y: half_outer_height },                     // Top-left
         ]
     }
 
