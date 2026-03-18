@@ -6,7 +6,7 @@ pub mod trapezoid;
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
@@ -45,6 +45,8 @@ pub trait Shape {
     fn get_bounding_box(&self, points: &[Point]) -> BoundingBox;
     fn calculate_dimensions(&self, points: &[Point], parameters: &serde_json::Value) -> Vec<Dimension>;
     fn generate_svg_path(&self, points: &[Point]) -> String;
+    fn calculate_area(&self, parameters: &serde_json::Value) -> f64;
+    fn calculate_perimeter(&self, parameters: &serde_json::Value) -> f64;
 }
 
 pub fn apply_transformations(

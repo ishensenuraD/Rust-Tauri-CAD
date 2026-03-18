@@ -79,32 +79,32 @@ impl Shape for LShape {
             y: (bbox.min_y + bbox.max_y) / 2.0,
         };
 
-        // Inner width dimension (horizontal cut)
+        // Inner width dimension (horizontal cut) - positioned at the inner corner
         let inner_width_start = Point {
-            x: inner_width,
-            y: inner_height + offset,
+            x: points[3].x, // Inner corner top-left x
+            y: points[3].y + offset, // Above the inner corner
         };
         let inner_width_end = Point {
-            x: outer_width,
-            y: inner_height + offset,
+            x: points[2].x, // Inner corner bottom-right x  
+            y: points[2].y + offset, // Above the inner corner
         };
         let inner_width_label = Point {
-            x: (inner_width + outer_width) / 2.0,
-            y: inner_height + offset + 15.0,
+            x: (points[3].x + points[2].x) / 2.0,
+            y: points[3].y + offset + 15.0,
         };
 
-        // Inner height dimension (vertical cut)
+        // Inner height dimension (vertical cut) - positioned at the inner corner
         let inner_height_start = Point {
-            x: inner_width + offset,
-            y: inner_height,
+            x: points[3].x + offset, // Right of the inner corner
+            y: points[3].y, // Inner corner top-left y
         };
         let inner_height_end = Point {
-            x: inner_width + offset,
-            y: outer_height,
+            x: points[4].x + offset, // Right of the inner corner
+            y: points[4].y, // Inner corner bottom-left y
         };
         let inner_height_label = Point {
-            x: inner_width + offset + 15.0,
-            y: (inner_height + outer_height) / 2.0,
+            x: points[3].x + offset + 15.0,
+            y: (points[3].y + points[4].y) / 2.0,
         };
 
         vec![
@@ -150,5 +150,29 @@ impl Shape for LShape {
         }
         path = format!("{} Z", path);
         path
+    }
+
+    fn calculate_area(&self, parameters: &Value) -> f64 {
+        let outer_width = parameters["outerWidth"].as_f64().unwrap_or(120.0);
+        let outer_height = parameters["outerHeight"].as_f64().unwrap_or(80.0);
+        let inner_width = parameters["innerWidth"].as_f64().unwrap_or(40.0);
+        let inner_height = parameters["innerHeight"].as_f64().unwrap_or(40.0);
+        
+        // L-shape area = outer rectangle area - inner cutout area
+        let outer_area = outer_width * outer_height;
+        let inner_area = (outer_width - inner_width) * (outer_height - inner_height);
+        outer_area - inner_area
+    }
+
+    fn calculate_perimeter(&self, parameters: &Value) -> f64 {
+        let outer_width = parameters["outerWidth"].as_f64().unwrap_or(120.0);
+        let outer_height = parameters["outerHeight"].as_f64().unwrap_or(80.0);
+        let inner_width = parameters["innerWidth"].as_f64().unwrap_or(40.0);
+        let inner_height = parameters["innerHeight"].as_f64().unwrap_or(40.0);
+        
+        // L-shape perimeter = sum of all external edges
+        let horizontal_edges = outer_width + (outer_height - inner_height);
+        let vertical_edges = outer_height + (outer_width - inner_width);
+        horizontal_edges + vertical_edges
     }
 }

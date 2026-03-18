@@ -53,43 +53,73 @@ impl Shape for Triangle {
         let angle = parameters["angle"].as_f64().unwrap_or(60.0);
         let offset = 20.0;
 
-        // Calculate bounding box for positioning
+        // Calculate bounding box from transformed points
         let bbox = self.get_bounding_box(points);
+        
+        // Find the actual triangle vertices from transformed points
+        let (p1, p2, p3) = if points.len() >= 3 {
+            (points[0].clone(), points[1].clone(), points[2].clone())
+        } else {
+            // Fallback to calculated positions if points are not available
+            let half_base = base / 2.0;
+            let half_height = height / 2.0;
+            (
+                Point { x: -half_base, y: half_height },
+                Point { x: half_base, y: half_height },
+                Point { x: 0.0, y: -half_height }
+            )
+        };
 
-        // Base dimension (bottom)
+        // Base dimension (between p1 and p2)
+        let base_midpoint = Point {
+            x: (p1.x + p2.x) / 2.0,
+            y: (p1.y + p2.y) / 2.0,
+        };
+        let base_direction = Point {
+            x: p2.x - p1.x,
+            y: p2.y - p1.y,
+        };
+        let base_length = (base_direction.x * base_direction.x + base_direction.y * base_direction.y).sqrt();
+        let base_normal = Point {
+            x: -base_direction.y / base_length,
+            y: base_direction.x / base_length,
+        };
+        
         let base_start = Point {
-            x: bbox.min_x,
-            y: bbox.max_y + offset,
+            x: p1.x + base_normal.x * offset,
+            y: p1.y + base_normal.y * offset,
         };
         let base_end = Point {
-            x: bbox.max_x,
-            y: bbox.max_y + offset,
+            x: p2.x + base_normal.x * offset,
+            y: p2.y + base_normal.y * offset,
         };
         let base_label = Point {
-            x: (bbox.min_x + bbox.max_x) / 2.0,
-            y: bbox.max_y + offset + 15.0,
+            x: base_midpoint.x + base_normal.x * (offset + 15.0),
+            y: base_midpoint.y + base_normal.y * (offset + 15.0),
         };
 
-        // Height dimension (left side)
+        // Height dimension (perpendicular to base)
+        let height_direction = Point {
+            x: base_midpoint.x - p3.x,
+            y: base_midpoint.y - p3.y,
+        };
+        let height_length = (height_direction.x * height_direction.x + height_direction.y * height_direction.y).sqrt();
+        let height_normal = Point {
+            x: -height_direction.y / height_length,
+            y: height_direction.x / height_length,
+        };
+        
         let height_start = Point {
-            x: bbox.min_x - offset,
-            y: bbox.min_y,
+            x: p3.x ,
+            y: p3.y ,
         };
         let height_end = Point {
-            x: bbox.min_x - offset,
-            y: bbox.max_y,
+            x: base_midpoint.x ,
+            y: base_midpoint.y ,
         };
         let height_label = Point {
-            x: bbox.min_x - offset - 15.0,
-            y: (bbox.min_y + bbox.max_y) / 2.0,
-        };
-
-        // Angle dimension (at top vertex)
-        let angle_center = if points.len() >= 3 { points[2].clone() } else { Point { x: base / 2.0, y: height } };
-        let angle_radius = 30.0;
-        let angle_label = Point {
-            x: angle_center.x + angle_radius + 10.0,
-            y: angle_center.y - 10.0,
+            x: (p3.x + base_midpoint.x) / 2.0 + height_normal.x * (offset + 15.0),
+            y: (p3.y + base_midpoint.y) / 2.0 + height_normal.y * (offset + 15.0),
         };
 
         vec![
@@ -106,16 +136,6 @@ impl Shape for Triangle {
                 label_position: height_label,
                 label: format!("{:.1}mm", height),
                 offset,
-            },
-            Dimension {
-                start_point: angle_center.clone(),
-                end_point: Point {
-                    x: angle_center.x + angle_radius,
-                    y: angle_center.y,
-                },
-                label_position: angle_label,
-                label: format!("{:.1}°", angle),
-                offset: angle_radius,
             },
         ]
     }
@@ -134,5 +154,23 @@ impl Shape for Triangle {
             points[2].x,
             points[2].y
         )
+    }
+
+    fn calculate_area(&self, parameters: &Value) -> f64 {
+        let base = parameters["base"].as_f64().unwrap_or(100.0);
+        let height = parameters["height"].as_f64().unwrap_or(80.0);
+        0.5 * base * height
+    }
+
+    fn calculate_perimeter(&self, parameters: &Value) -> f64 {
+        let base = parameters["base"].as_f64().unwrap_or(100.0);
+        let height = parameters["height"].as_f64().unwrap_or(80.0);
+        let _angle = parameters["angle"].as_f64().unwrap_or(60.0);
+        
+        // Calculate the two equal sides using Pythagorean theorem for isosceles triangle
+        let half_base = base / 2.0;
+        let side_length = (half_base * half_base + height * height).sqrt();
+        
+        base + 2.0 * side_length
     }
 }

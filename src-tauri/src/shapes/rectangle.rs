@@ -107,4 +107,16 @@ impl Shape for Rectangle {
             points[3].y
         )
     }
+
+    fn calculate_area(&self, parameters: &Value) -> f64 {
+        let width = parameters["width"].as_f64().unwrap_or(100.0);
+        let height = parameters["height"].as_f64().unwrap_or(80.0);
+        width * height
+    }
+
+    fn calculate_perimeter(&self, parameters: &Value) -> f64 {
+        let width = parameters["width"].as_f64().unwrap_or(100.0);
+        let height = parameters["height"].as_f64().unwrap_or(80.0);
+        2.0 * (width + height)
+    }
 }

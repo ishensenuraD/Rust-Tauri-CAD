@@ -34,25 +34,12 @@ impl SvgGenerator {
         debug!("📦 Original bounding box: min=({}, {}), size=({}, {})", 
                bbox.min_x, bbox.min_y, bbox.width, bbox.height);
         
-        // Apply transformations
-        let transformed_points = apply_transformations(
-            &original_points,
-            shape_data.rotation,
-            shape_data.flip_x,
-            shape_data.flip_y,
-            &center,
-        );
-        debug!("🔄 Transformations applied");
-        for (i, point) in transformed_points.iter().enumerate() {
-            debug!("  Transformed Point {}: ({}, {})", i, point.x, point.y);
-        }
-        
-        // Calculate dimensions from transformed points if requested
-        let dimensions = if include_dimensions {
-            let dims = shape.calculate_dimensions(&transformed_points, &shape_data.parameters);
-            debug!("📏 Dimensions calculated: {} dimension lines", dims.len());
+        // Calculate dimensions from original points if requested
+        let original_dimensions = if include_dimensions {
+            let dims = shape.calculate_dimensions(&original_points, &shape_data.parameters);
+            debug!("📏 Original dimensions calculated: {} dimension lines", dims.len());
             for (i, dim) in dims.iter().enumerate() {
-                debug!("  Dimension {}: start=({}, {}), end=({}, {}), label_pos=({}, {})", 
+                debug!("  Original Dimension {}: start=({}, {}), end=({}, {}), label_pos=({}, {})", 
                        i, dim.start_point.x, dim.start_point.y, 
                        dim.end_point.x, dim.end_point.y,
                        dim.label_position.x, dim.label_position.y);
@@ -63,13 +50,71 @@ impl SvgGenerator {
             Vec::new()
         };
         
+        // Apply transformations to both shape points and dimensions
+        let transformed_points = apply_transformations(
+            &original_points,
+            shape_data.rotation,
+            shape_data.flip_x,
+            shape_data.flip_y,
+            &center,
+        );
+        debug!("🔄 Transformations applied to shape points");
+        for (i, point) in transformed_points.iter().enumerate() {
+            debug!("  Transformed Point {}: ({}, {})", i, point.x, point.y);
+        }
+        
+        // Apply transformations to dimension points and label positions
+        let transformed_dimensions = if include_dimensions {
+            let mut transformed_dims = Vec::new();
+            for dim in original_dimensions.iter() {
+                // Transform start point
+                let transformed_start = Self::apply_single_point_transformation(
+                    &dim.start_point,
+                    shape_data.rotation,
+                    shape_data.flip_x,
+                    shape_data.flip_y,
+                    &center,
+                );
+                
+                // Transform end point  
+                let transformed_end = Self::apply_single_point_transformation(
+                    &dim.end_point,
+                    shape_data.rotation,
+                    shape_data.flip_x,
+                    shape_data.flip_y,
+                    &center,
+                );
+                
+                // Transform label position
+                let transformed_label = Self::apply_single_point_transformation(
+                    &dim.label_position,
+                    shape_data.rotation,
+                    shape_data.flip_x,
+                    shape_data.flip_y,
+                    &center,
+                );
+                
+                transformed_dims.push(crate::shapes::Dimension {
+                    start_point: transformed_start,
+                    end_point: transformed_end,
+                    label_position: transformed_label,
+                    label: dim.label.clone(),
+                    offset: dim.offset,
+                });
+            }
+            debug!("📏 Transformations applied to {} dimensions", transformed_dims.len());
+            transformed_dims
+        } else {
+            Vec::new()
+        };
+        
         // Calculate enhanced viewBox
-        let enhanced_bbox = Self::calculate_enhanced_view_box(&transformed_points, &dimensions);
+        let enhanced_bbox = Self::calculate_enhanced_view_box(&transformed_points, &transformed_dimensions);
         debug!("🖼️ Enhanced viewBox: min=({}, {}), size=({}, {})", 
                enhanced_bbox.min_x, enhanced_bbox.min_y, enhanced_bbox.width, enhanced_bbox.height);
         
         // Generate SVG
-        let svg = Self::build_svg(&transformed_points, &dimensions, &enhanced_bbox, 
+        let svg = Self::build_svg(&transformed_points, &transformed_dimensions, &enhanced_bbox, 
                                  &shape_data.shape_type, shape_data, show_grid)?;
         info!("✅ SVG Generation Completed successfully");
         Ok(svg)
@@ -196,7 +241,7 @@ impl SvgGenerator {
             if let Some(radius) = shape_data.parameters.get("radius").and_then(|v| v.as_f64()) {
                 let circle_svg = format!(
                     "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"none\" stroke=\"black\" stroke-width=\"2\"/>",
-                    radius, radius, radius
+                    0.0, 0.0, radius
                 );
                 debug!("⭕ Circle SVG: {}", circle_svg);
                 svg_content.push_str(&circle_svg);
@@ -350,5 +395,42 @@ impl SvgGenerator {
                final_bbox.min_x, final_bbox.min_y, final_bbox.width, final_bbox.height);
         
         Ok(final_bbox)
+    }
+    
+    // Helper function to transform a single point
+    fn apply_single_point_transformation(
+        point: &Point,
+        rotation: f64,
+        flip_x: bool,
+        flip_y: bool,
+        center: &Point,
+    ) -> Point {
+        let radians = rotation.to_radians();
+        let cos = radians.cos();
+        let sin = radians.sin();
+        
+        let mut x = point.x - center.x;
+        let mut y = point.y - center.y;
+        
+        // Apply rotation
+        let rotated_x = x * cos - y * sin;
+        let rotated_y = x * sin + y * cos;
+        x = rotated_x;
+        y = rotated_y;
+        
+        // Apply horizontal flip
+        if flip_x {
+            x = -x;
+        }
+        
+        // Apply vertical flip
+        if flip_y {
+            y = -y;
+        }
+        
+        Point {
+            x: x + center.x,
+            y: y + center.y,
+        }
     }
 }

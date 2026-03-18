@@ -278,21 +278,63 @@
   100% { left: 100%; }
 }
 
-/* Modern input styling */
+/* Modern input styling with enhanced blue hover effects */
 .input-modern {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border: 2px solid rgba(226, 232, 240, 0.5);
-  transition: all 0.3s ease;
+  border: 2px solid rgba(226, 232, 240, 0.6);
+  border-radius: 0.75rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.input-modern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+  transition: left 0.6s;
+  pointer-events: none;
+}
+
+.input-modern:hover::before {
+  left: 100%;
+}
+
+.input-modern:hover {
+  border-color: rgba(147, 197, 253, 0.6);
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 
+    0 4px 12px rgba(59, 130, 246, 0.08),
+    0 2px 4px rgba(59, 130, 246, 0.04);
+  transform: translateY(-1px);
 }
 
 .input-modern:focus {
   border-color: var(--cad-blue-500);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 0 0 4px rgba(59, 130, 246, 0.1),
+    0 8px 25px rgba(59, 130, 246, 0.15);
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
 }
 
-/* Enhanced canvas styling */
+.input-modern:focus::before {
+  left: 0;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.02), transparent);
+  animation: inputShimmer 2s infinite;
+}
+
+@keyframes inputShimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Enhanced canvas styling with blue hover effects */
 .canvas-modern {
   background: linear-gradient(135deg, 
     var(--cad-white) 0%, 
@@ -300,27 +342,70 @@
     rgba(219, 234, 254, 0.05) 75%, 
     var(--cad-white) 100%
   );
-  border: 2px solid rgba(226, 232, 240, 0.5);
+  border: 2px solid rgba(226, 232, 240, 0.6);
+  border-radius: 1rem;
   box-shadow: 
     0 4px 6px rgba(59, 130, 246, 0.05),
     0 1px 3px rgba(59, 130, 246, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas-modern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(59, 130, 246, 0.03), 
+    transparent
+  );
+  transition: left 0.8s;
+  pointer-events: none;
+}
+
+.canvas-modern:hover::before {
+  left: 100%;
 }
 
 .canvas-modern:hover {
-  border-color: rgba(147, 197, 253, 0.5);
+  border-color: rgba(147, 197, 253, 0.8);
   box-shadow: 
-    0 8px 25px rgba(59, 130, 246, 0.1),
-    0 4px 10px rgba(59, 130, 246, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 12px 35px rgba(59, 130, 246, 0.15),
+    0 8px 20px rgba(59, 130, 246, 0.08),
+    0 0 0 1px rgba(59, 130, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
 }
 
 .canvas-modern.panning {
   border-color: var(--cad-blue-400);
   box-shadow: 
-    0 0 0 4px rgba(59, 130, 246, 0.1),
-    0 8px 25px rgba(59, 130, 246, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 0 0 4px rgba(59, 130, 246, 0.15),
+    0 12px 35px rgba(59, 130, 246, 0.2),
+    0 8px 20px rgba(59, 130, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+}
+
+.canvas-modern.panning::before {
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(59, 130, 246, 0.08), 
+    transparent
+  );
+  animation: canvasPulse 2s infinite;
+}
+
+@keyframes canvasPulse {
+  0% { left: -100%; opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { left: 100%; opacity: 0.5; }
 }
 .canvas-container {
   background: linear-gradient(135deg, var(--cad-white) 0%, var(--cad-blue-50) 100%);
@@ -338,32 +423,86 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* Enhanced button styles */
+/* Enhanced button styles with modern blue hover effects */
 .btn-primary {
   background: linear-gradient(135deg, var(--cad-blue-500) 0%, var(--cad-blue-600) 100%);
   color: white;
   border: 1px solid var(--cad-blue-700);
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-primary:hover::before {
+  left: 100%;
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--cad-blue-600) 0%, var(--cad-blue-700) 100%);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 25px rgba(37, 99, 235, 0.4),
+    0 4px 12px rgba(37, 99, 235, 0.2);
+  border-color: var(--cad-blue-800);
+}
+
+.btn-primary:active {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 
+    0 4px 12px rgba(37, 99, 235, 0.3),
+    0 2px 6px rgba(37, 99, 235, 0.15);
 }
 
 .btn-secondary {
   background: var(--cad-surface);
   color: var(--cad-dark);
   border: 1px solid var(--cad-border);
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-secondary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+  transition: left 0.5s;
+}
+
+.btn-secondary:hover::before {
+  left: 100%;
 }
 
 .btn-secondary:hover {
-  background: var(--cad-blue-50);
-  border-color: var(--cad-blue-300);
+  background: linear-gradient(135deg, var(--cad-blue-50) 0%, var(--cad-blue-100) 100%);
+  border-color: var(--cad-blue-400);
   color: var(--cad-blue-700);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 25px rgba(59, 130, 246, 0.2),
+    0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.btn-secondary:active {
   transform: translateY(-1px);
+  box-shadow: 
+    0 4px 12px rgba(59, 130, 246, 0.15),
+    0 2px 6px rgba(59, 130, 246, 0.08);
 }
 
 /* Loading spinner */

@@ -12,66 +12,38 @@ impl DimensionRenderer {
             return String::new();
         }
 
-        // Normalize direction
+        // For transformed dimensions, use the points directly without additional offset
+        // The offset is already baked into the transformed positions
+        let offset_start = dimension.start_point;
+        let offset_end = dimension.end_point;
+
+        // Calculate extension lines - use a small perpendicular offset for visual clarity
+        let extension_length = 5.0;
         let dir_x = dx / length;
         let dir_y = dy / length;
+        let perp_x = -dir_y;
+        let perp_y = dir_x;
         
-        // Calculate perpendicular direction for offset
-        // For vertical dimensions (dir_x=0, dir_y=1), we want perp_x=1 (right side)
-        // For horizontal dimensions (dir_x=1, dir_y=0), we want perp_y=1 (above the line)
-        let (perp_x, perp_y) = if dy > 0.0 && dx.abs() < 0.1 {
-            // Vertical dimension - point to the right
-            (1.0, 0.0)
-        } else if dx > 0.0 && dy.abs() < 0.1 {
-            // Horizontal dimension - point upward
-            (0.0, 1.0)
-        } else {
-            // Default calculation for other orientations
-            (dir_y, -dir_x)
-        };
-        
-        // Calculate offset positions
-        let offset_start = Point {
-            x: dimension.start_point.x + perp_x * dimension.offset,
-            y: dimension.start_point.y + perp_y * dimension.offset,
-        };
-        
-        let offset_end = Point {
-            x: dimension.end_point.x + perp_x * dimension.offset,
-            y: dimension.end_point.y + perp_y * dimension.offset,
-        };
-
-        // Calculate extension lines
-        let extension_length = 5.0;
         let extension_start1 = Point {
-            x: dimension.start_point.x + perp_x * (dimension.offset - extension_length),
-            y: dimension.start_point.y + perp_y * (dimension.offset - extension_length),
+            x: offset_start.x - perp_x * extension_length,
+            y: offset_start.y - perp_y * extension_length,
         };
         
-        let extension_start2 = Point {
-            x: dimension.start_point.x + perp_x * dimension.offset,
-            y: dimension.start_point.y + perp_y * dimension.offset,
-        };
+        let extension_start2 = offset_start;
         
         let extension_end1 = Point {
-            x: dimension.end_point.x + perp_x * (dimension.offset - extension_length),
-            y: dimension.end_point.y + perp_y * (dimension.offset - extension_length),
+            x: offset_end.x - perp_x * extension_length,
+            y: offset_end.y - perp_y * extension_length,
         };
         
-        let extension_end2 = Point {
-            x: dimension.end_point.x + perp_x * dimension.offset,
-            y: dimension.end_point.y + perp_y * dimension.offset,
-        };
+        let extension_end2 = offset_end;
 
         // Calculate arrow positions
         let arrow_size = 8.0;
         let arrow_width = 6.0;
         
         // Arrow at end point (points back toward the line)
-        let arrow1_tip = Point {
-            x: offset_end.x,
-            y: offset_end.y,
-        };
+        let arrow1_tip = offset_end;
         
         let arrow1_base = Point {
             x: offset_end.x - dir_x * arrow_size,
@@ -93,10 +65,7 @@ impl DimensionRenderer {
         };
         
         // Arrow at start point (points back toward the line)
-        let arrow2_tip = Point {
-            x: offset_start.x,
-            y: offset_start.y,
-        };
+        let arrow2_tip = offset_start;
         
         let arrow2_base = Point {
             x: offset_start.x + dir_x * arrow_size,
@@ -148,7 +117,7 @@ impl DimensionRenderer {
 
         // Label
         svg.push_str(&format!(
-            "<text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" fill=\"black\">{}</text>",
+            "<text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"18\" font-weight=\"bold\" fill=\"black\" stroke=\"white\" stroke-width=\"0.5\">{}</text>",
             dimension.label_position.x, dimension.label_position.y, dimension.label
         ));
 

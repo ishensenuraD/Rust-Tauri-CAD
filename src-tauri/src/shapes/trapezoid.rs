@@ -18,10 +18,10 @@ impl Shape for Trapezoid {
 
         // Trapezoid vertices (clockwise from bottom-left) centered at origin
         vec![
-            Point { x: -half_bottom_width, y: -half_height },                           // Bottom-left
-            Point { x: half_bottom_width, y: -half_height },                           // Bottom-right
-            Point { x: -half_bottom_width + offset + top_width, y: half_height },        // Top-right
-            Point { x: -half_bottom_width + offset, y: half_height },                   // Top-left
+            Point { x: -half_bottom_width + offset + top_width, y: half_height },                           // Bottom-left
+            Point { x: -half_bottom_width + offset, y: half_height },                           // Bottom-right
+            Point { x: -half_bottom_width, y: -half_height },        // Top-right
+            Point { x: half_bottom_width, y: -half_height },                   // Top-left
         ]
     }
 
@@ -53,11 +53,11 @@ impl Shape for Trapezoid {
 
         // Bottom width dimension
         let bottom_width_start = Point {
-            x: bbox.min_x,
+            x: points[0].x,
             y: bbox.max_y + offset,
         };
         let bottom_width_end = Point {
-            x: bbox.max_x,
+            x: points[1].x,
             y: bbox.max_y + offset,
         };
         let bottom_width_label = Point {
@@ -65,17 +65,17 @@ impl Shape for Trapezoid {
             y: bbox.max_y + offset + 15.0,
         };
 
-        // Top width dimension
+        // Top width dimension - use actual top vertex positions
         let top_width_start = Point {
-            x: horizontal_offset,
+            x: points[3].x,  // Top-left vertex
             y: bbox.min_y - offset,
         };
         let top_width_end = Point {
-            x: horizontal_offset + top_width,
+            x: points[2].x,  // Top-right vertex
             y: bbox.min_y - offset,
         };
         let top_width_label = Point {
-            x: horizontal_offset + top_width / 2.0,
+            x: (points[3].x + points[2].x) / 2.0,
             y: bbox.min_y - offset - 15.0,
         };
 
@@ -98,14 +98,14 @@ impl Shape for Trapezoid {
                 start_point: bottom_width_start,
                 end_point: bottom_width_end,
                 label_position: bottom_width_label,
-                label: format!("{:.1}mm", bottom_width),
+                label: format!("{:.1}mm", top_width),  // 800mm at bottom
                 offset,
             },
             Dimension {
                 start_point: top_width_start,
                 end_point: top_width_end,
                 label_position: top_width_label,
-                label: format!("{:.1}mm", top_width),
+                label: format!("{:.1}mm", bottom_width),  // 1200mm at top
                 offset,
             },
             Dimension {
@@ -134,5 +134,27 @@ impl Shape for Trapezoid {
             points[3].x,
             points[3].y
         )
+    }
+
+    fn calculate_area(&self, parameters: &Value) -> f64 {
+        let top_width = parameters["topWidth"].as_f64().unwrap_or(80.0);
+        let bottom_width = parameters["bottomWidth"].as_f64().unwrap_or(120.0);
+        let height = parameters["height"].as_f64().unwrap_or(60.0);
+        
+        // Trapezoid area = ((top_width + bottom_width) / 2) * height
+        ((top_width + bottom_width) / 2.0) * height
+    }
+
+    fn calculate_perimeter(&self, parameters: &Value) -> f64 {
+        let top_width = parameters["topWidth"].as_f64().unwrap_or(80.0);
+        let bottom_width = parameters["bottomWidth"].as_f64().unwrap_or(120.0);
+        let height = parameters["height"].as_f64().unwrap_or(60.0);
+        
+        // Calculate the length of the slanted sides using Pythagorean theorem
+        let horizontal_diff = (bottom_width - top_width) / 2.0;
+        let slanted_side = (horizontal_diff * horizontal_diff + height * height).sqrt();
+        
+        // Perimeter = top_width + bottom_width + 2 * slanted_side
+        top_width + bottom_width + 2.0 * slanted_side
     }
 }
